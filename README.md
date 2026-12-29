@@ -11,6 +11,7 @@ A Beyblade X collection tracker and deck maker that counts parts, not just tops.
 - **Battles**: a scoreboard (spin 1, over 2, burst 2, xtreme 3) that keeps win records for tops, parts and players.
 - **Wishlist**: parts you want, which US products have them, and what else in the box is new to you.
 - **Completion**: how much of each part type you have, and what's missing.
+- **Tag filters** when picking a part: tap or type Attack, Defense, Stamina, Balance, Left spin or Free ("attack shark").
 - **Quick add**: dictate or type everything at once ("sword dran 360 flat, two wizard rods"). `src/lib/speech.ts` copes with missing punctuation and misheard names, and shows the list to check before adding.
 - **In and out**: `MBT:` share codes for parts, decks, combos and wishlists; pasted plain-text lists; full backup file; CSV.
 
