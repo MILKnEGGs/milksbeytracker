@@ -56,7 +56,7 @@
   {#if !total && show === 'own' && !q}
     <div class="empty">
       <h2>What's in your bey box?</h2>
-      <p>Add a top by its name or the code on the box, and each of its parts is counted for you. US and Japanese names both work.</p>
+      <p>Add a top by its name or the code on the box, and each of its parts is counted for you. US and Japanese names both work, and you can say a whole list out loud with your keyboard's microphone.</p>
       <div class="row" style="justify-content:center">
         <button class="btn primary" onclick={() => (sheet = 'add')}>Add your first top</button>
         <button class="btn" onclick={() => (sheet = 'paste')}>Paste a list</button>

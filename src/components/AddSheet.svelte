@@ -1,10 +1,12 @@
 <script lang="ts">
-  // Add what came out of the box: search by top, product code or part, tap to add.
+  // Add what came out of the box: search by top, product code or part and tap to add, or say several at once.
   import { kindOne, otherName, part, search, top, type Hit } from '../lib/catalog';
   import { addCopies } from '../lib/data';
+  import { hear } from '../lib/speech';
   import { app, undoable } from '../lib/store.svelte';
   import type { Maker, Top } from '../lib/types';
   import CustomSheet from './CustomSheet.svelte';
+  import HeardList from './HeardList.svelte';
   import Sheet from './Sheet.svelte';
 
   let { onclose, onpaste }: { onclose: () => void; onpaste: () => void } = $props();
@@ -15,7 +17,24 @@
   /** How many of each result were added while this sheet has been open. */
   let added = $state<Record<string, number>>({});
 
+  let box = $state<HTMLTextAreaElement>();
+
   const hits = $derived(search(q));
+  /** Set when the words are more than one plain search: several things, a count, or a name that's a bit off. */
+  const heard = $derived.by(() => {
+    const h = hear(q);
+    const good = h.filter((x) => !x.problem);
+    return good.length && (!hits.length || good.length > 1 || good[0].n > 1) ? h : undefined;
+  });
+
+  function addHeard(rows: { n: number; parts: string[] }[]) {
+    const total = rows.reduce((n, r) => n + r.n * r.parts.length, 0);
+    undoable(`Added ${total} part${total === 1 ? '' : 's'}`, () => {
+      for (const r of rows) for (let i = 0; i < r.n; i++) addCopies(app.d, r.parts, { maker });
+    });
+    q = '';
+    box?.focus();
+  }
 
   function add(key: string, label: string, ids: string[]) {
     undoable(`Added ${label}`, () => addCopies(app.d, ids, { maker }));
@@ -44,7 +63,17 @@
       <button class="btn small" onclick={onclose}>Done</button>
     </div>
     <!-- svelte-ignore a11y_autofocus -->
-    <input class="input" type="search" autofocus placeholder="Top, part or product code" aria-label="Search tops and parts" bind:value={q} />
+    <textarea
+      class="input"
+      rows={Math.min(5, 1 + Math.floor(q.length / 34))}
+      autofocus
+      placeholder="Say or type what you have"
+      aria-label="Search, or list what you have"
+      autocomplete="off"
+      spellcheck="false"
+      bind:this={box}
+      bind:value={q}
+    ></textarea>
     <div class="seg" role="group" aria-label="Maker">
       <button class:on={maker === ''} onclick={() => (maker = '')}>Any maker</button>
       <button class:on={maker === 'Hasbro'} onclick={() => (maker = 'Hasbro')}>Hasbro</button>
@@ -53,11 +82,16 @@
   </div>
 
   {#if !q.trim()}
+    <p class="note">
+      <strong>Quick add:</strong> tap the microphone on your keyboard and say everything you have, like “sword dran three sixty flat,
+      wizard rod, and two low flats”. You can check the list before it's added.
+    </p>
     <p class="muted">
-      Try <strong>Sword Dran 3-60F</strong>, <strong>Wizard Rod</strong>, <strong>Low Flat</strong>, or the code on the box, like
+      Or search for one thing. Try <strong>Sword Dran 3-60F</strong>, <strong>Wizard Rod</strong>, <strong>Low Flat</strong>, or the code on the box, like
       <strong>G0198</strong> or <strong>BX-34</strong>. Adding a whole top adds each of its parts.
     </p>
   {/if}
+  {#if heard}<HeardList {heard} onadd={addHeard} />{:else}
   {#each hits as h (key(h))}
     {#if h.top}
       {@render topRow(h.top, h.top.id)}
@@ -90,11 +124,16 @@
     {#if !hits.length}<p class="muted">Nothing matches “{q}”.</p>{/if}
     <button class="linkish" onclick={() => (custom = true)}>Not listed? Add a part by hand</button>
   {/if}
+  {/if}
 </Sheet>
 
 {#if custom}<CustomSheet name={q} onclose={() => (custom = false)} />{/if}
 
 <style>
+  textarea.input {
+    min-height: 0;
+    resize: none;
+  }
   .item {
     padding-left: 4px;
     padding-right: 4px;
