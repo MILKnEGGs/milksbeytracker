@@ -1,5 +1,6 @@
 <script lang="ts">
   import BeyEditor from '../components/BeyEditor.svelte';
+  import GrowText from '../components/GrowText.svelte';
   import Icon from '../components/Icon.svelte';
   import ShareSheet from '../components/ShareSheet.svelte';
   import Stats from '../components/Stats.svelte';
@@ -68,7 +69,7 @@
   <main class="page"><p class="muted">This deck was deleted. <a href="#/decks">See your decks</a></p></main>
 {:else}
   <TopBar title={deck.name} showBack>
-    <button class="icon-btn" aria-label="Share this deck" onclick={() => (share = true)}><Icon name="share" /></button>
+    <button class="icon-btn" aria-label="Export this deck" onclick={() => (share = true)}><Icon name="share" /></button>
     <button class="icon-btn" aria-label="Delete this deck" onclick={remove}><Icon name="trash" /></button>
   </TopBar>
 
@@ -110,10 +111,14 @@
       </section>
     {/each}
 
-    <label class="field"><span>Notes</span><textarea class="input" rows="3" bind:value={deck.note} oninput={save}></textarea></label>
+    <label class="field">
+      <span>Description</span>
+      <GrowText bind:value={deck.note} oninput={save} placeholder="How to use this deck: which top to start with, how to launch it, what it's good against…" />
+    </label>
+    <button class="btn" onclick={() => (share = true)}><Icon name="share" size={18} /> Export this deck</button>
   </main>
 
-  {#if share}<ShareSheet title="Share this deck" text={deckText(deck)} shared={shareDeck($state.snapshot(deck))} onclose={() => (share = false)} />{/if}
+  {#if share}<ShareSheet title="Export this deck" file={deck.name} text={deckText(deck)} shared={shareDeck($state.snapshot(deck))} onclose={() => (share = false)} />{/if}
 {/if}
 
 <style>

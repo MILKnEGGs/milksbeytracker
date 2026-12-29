@@ -29,9 +29,9 @@ export async function encode(s: Shared): Promise<string> {
 
 export const hasCode = (text: string): boolean => /MBT:\s*[\w-]{8,}/.test(text);
 
-/** Reads the first code in a pasted message. Throws a readable error when it's damaged. */
+/** Reads the last code in a pasted message, since a deck's own description comes before its code. Throws a readable error when it's damaged. */
 export async function decode(text: string): Promise<Shared> {
-  const m = text.match(/MBT:\s*([\w-]+)/);
+  const m = [...text.matchAll(/MBT:\s*([\w-]{8,})/g)].at(-1);
   if (!m) throw new Error("There's no Bey Tracker code in that text.");
   let x: any;
   try {
@@ -123,7 +123,7 @@ export const unknown = (ids: string[], c: Part[]): number => new Set(ids.filter(
 // ---------------------------------------------------------------------------------------------
 // Text people can read
 
-export const deckText = (deck: Deck): string => [deck.name, ...deck.beys.map((b, i) => `${i + 1}. ${beyName(b) || '(empty)'}`), ...(deck.note ? [deck.note] : [])].join('\n');
+export const deckText = (deck: Deck): string => [deck.name, ...deck.beys.map((b, i) => `${i + 1}. ${beyName(b) || '(empty)'}`), ...(deck.note.trim() ? ['', deck.note.trim()] : [])].join('\n');
 
 const csvCell = (s: string | number): string => (/[",\n]/.test(String(s)) ? `"${String(s).replace(/"/g, '""')}"` : String(s));
 

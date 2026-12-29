@@ -7,6 +7,7 @@ A Beyblade X collection tracker and deck maker that counts parts, not just tops.
   (`LF`) all work in search. Add a whole top or multi-pack and its parts are counted for you. Each copy can note its maker and color.
 - **Decks**: three tops built from parts you own. A copy in a deck is taken, so two 4-60s can be used twice but not three times.
   Tapping a part that's in use moves it. Repeated parts get a note, since official events don't allow them.
+- **Sharing a deck**: export one deck, with its description, as a message or a `.txt` file; import it from the Decks screen.
 - **Combos**: a random top or deck from your parts, plus saved favorites with notes.
 - **Battles**: a scoreboard (spin 1, over 2, burst 2, xtreme 3) that keeps win records for tops, parts and players.
 - **Wishlist**: parts you want, which US products have them, and what else in the box is new to you.

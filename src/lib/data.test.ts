@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { beyKey, beyName, beySums, isFull, newBey, PARTS, part, PRODUCTS, search, slotsOf, TOPS, top, beyFrom } from './catalog';
 import { addCopies, backupJson, completion, free, matchScore, newData, newDeck, normalize, owned, parseBackup, randomBey, records, removeOne, repeats, uses, whatToBuy } from './data';
-import { adoptCustom, csv, decode, encode, mergeParts, readBey, readLine, readList, shareDeck, shareParts, unknown, type Shared } from './share';
+import { safeName } from './files';
+import { adoptCustom, deckText, csv, decode, encode, mergeParts, readBey, readLine, readList, shareDeck, shareParts, unknown, type Shared } from './share';
 import type { Battle, Bey, Finish } from './types';
 
 const names = (ids: string[]) => ids.map((i) => part(i).name);
@@ -125,6 +126,12 @@ describe('sharing', () => {
   });
   it('explains a damaged code', async () => {
     const code = await encode(shareDeck(newDeck('x')));
+    // A long description survives the trip, even one that has another code in it.
+    const long = { ...newDeck('Club: night/1'), note: `Lead with top 1.\n\nThen “top 2” 🌀\n${code}` };
+    const got = (await decode(`${deckText(long)}\n\npaste this:\n${await encode(shareDeck(long))}`)) as Extract<Shared, { t: 'deck' }>;
+    expect([got.deck.name, got.deck.note]).toEqual([long.name, long.note]);
+    expect(got.deck.id).not.toBe(long.id);
+    expect([safeName(long.name), safeName('..'), safeName('???')]).toEqual(['Club night 1', 'deck', 'deck']);
     await expect(decode(code.slice(0, 30))).rejects.toThrow(/cut off/);
     await expect(decode('hello')).rejects.toThrow(/no Bey Tracker code/);
   });

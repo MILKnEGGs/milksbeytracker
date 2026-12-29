@@ -25,4 +25,8 @@ export async function shareFile(file: File, title?: string): Promise<boolean> {
   return true;
 }
 
+/** A file name every phone and computer accepts. */
+export const safeName = (name: string): string =>
+  name.replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+|\.+$/g, '').slice(0, 60).trim() || 'deck';
+
 export const fileStamp = (): string => new Date().toISOString().slice(0, 10);

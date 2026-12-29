@@ -7,7 +7,15 @@
   import type { Maker } from '../lib/types';
   import Sheet from './Sheet.svelte';
 
-  let { onclose }: { onclose: () => void } = $props();
+  // `deck`: opened from the Decks screen to bring in a deck, so a plain list isn't taken as parts.
+  let { deck = false, onclose }: { deck?: boolean; onclose: () => void } = $props();
+
+  let fileInput = $state<HTMLInputElement>();
+  async function readFile(e: Event & { currentTarget: HTMLInputElement }) {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    if (file) text = await file.text();
+  }
 
   let text = $state('');
   let got = $state.raw<Shared>();
@@ -22,7 +30,7 @@
     if (hasCode(t)) decode(t).then((s) => t === text && (got = s), (e: Error) => t === text && (error = e.message));
   });
 
-  const list = $derived(hasCode(text) ? [] : readList(text));
+  const list = $derived(deck || hasCode(text) ? [] : readList(text));
   const good = $derived(list.filter((l) => !l.problem));
   const total = $derived(good.reduce((n, l) => n + l.n * l.parts.length, 0));
   const strangers = $derived.by(() => {
@@ -71,17 +79,25 @@
   }
 </script>
 
-<Sheet {onclose} label="Paste" full>
+<Sheet {onclose} label={deck ? 'Import a deck' : 'Paste'} full>
   <div class="stack">
-    <h2>Paste</h2>
+    <h2>{deck ? 'Import a deck' : 'Paste'}</h2>
     <p class="muted" style="margin:0">
-      Paste a message someone shared from this app, or type a list with one thing per line: tops, product codes or single parts, in US or
-      Japanese names.
+      {deck
+        ? 'Paste the whole message someone sent you, or choose the deck file they saved.'
+        : 'Paste a message someone shared from this app, or type a list with one thing per line: tops, product codes or single parts, in US or Japanese names.'}
     </p>
+    {#if deck}
+      <button class="btn" onclick={() => fileInput!.click()}>Choose a file</button>
+      <input bind:this={fileInput} type="file" accept=".txt,text/plain" hidden onchange={readFile} />
+    {/if}
     <!-- svelte-ignore a11y_autofocus -->
-    <textarea class="input" rows="6" autofocus bind:value={text} placeholder={'Sword Dran 3-60F x2\nBX-34\n9-60 ratchet\nLow Flat'} aria-label="Pasted text"></textarea>
+    <textarea class="input" rows="6" autofocus bind:value={text} placeholder={deck ? 'Paste the message here' : 'Sword Dran 3-60F x2\nBX-34\n9-60 ratchet\nLow Flat'} aria-label="Pasted text"></textarea>
 
     {#if error}<p class="note warn" role="alert">{error}</p>{/if}
+    {#if deck && text.trim() && !hasCode(text)}
+      <p class="note warn" role="alert">There's no deck code in that text. Ask for the whole message, including the part that starts with MBT:</p>
+    {/if}
     {#if strangers}
       <p class="note warn">{strangers} part{strangers === 1 ? " isn't" : "s aren't"} in this version of the app. Update it to see the right name.</p>
     {/if}
@@ -90,6 +106,7 @@
       <h3>Deck: {got.deck.name}</h3>
       <ol class="plain">{#each got.deck.beys as b, i (i)}<li>{beyName(b) || 'Empty'}</li>{/each}</ol>
       <button class="btn primary" onclick={take}>Add this deck</button>
+      {#if got.deck.note.trim()}<p class="desc">{got.deck.note.trim()}</p>{/if}
     {:else if got?.t === 'parts'}
       <h3>{got.rows.reduce((n, r) => n + r[1], 0)} parts</h3>
       <div class="seg">
@@ -131,3 +148,11 @@
     {/if}
   </div>
 </Sheet>
+
+<style>
+  .desc {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+</style>

@@ -27,11 +27,11 @@
 </script>
 
 <TopBar title="Decks">
-  <button class="icon-btn" aria-label="Paste a deck" onclick={() => (paste = true)}><Icon name="paste" /></button>
   <a class="icon-btn" aria-label="Settings" href="#/settings"><Icon name="settings" /></a>
 </TopBar>
 
 <main class="page stack">
+  {#if app.d.decks.length}<button class="btn" onclick={() => (paste = true)}><Icon name="paste" size={18} /> Import a deck</button>{/if}
   {#each app.d.decks as d (d.id)}
     <a class="card deck" href="#/d/{d.id}">
       <div class="row">
@@ -54,12 +54,13 @@
       <h2>Three tops, one deck</h2>
       <p>Build a deck from the parts you own. A part in a deck is taken, so you'll never plan on using the same one twice.</p>
       <button class="btn primary" onclick={add}>Start a deck</button>
+      <button class="btn" onclick={() => (paste = true)}>Import a deck</button>
     </div>
   {/each}
 </main>
 
 {#if app.d.decks.length}<button class="fab" onclick={add}>+ New deck</button>{/if}
-{#if paste}<PasteSheet onclose={() => (paste = false)} />{/if}
+{#if paste}<PasteSheet deck onclose={() => (paste = false)} />{/if}
 
 <style>
   .deck {
