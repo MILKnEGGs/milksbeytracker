@@ -30,7 +30,10 @@ describe('catalog', () => {
     expect(search('LF')[0].part?.name).toBe('Low Flat');
   });
   it('adds up weight and says when a number is missing', () => {
-    expect(beySums(bey('Sword Dran 3-60F'))).toEqual({ wt: 43.7, stats: [110, 49, 36], partial: false });
+    expect(beySums(bey('Sword Dran 3-60F'))).toEqual({ wt: 43.7, stats: [110, 49, 36], rush: 35, burst: 80, partial: false });
+    // Rush and burst come from the bit alone, so a top without one has neither.
+    expect(beySums({ ...newBey(), parts: { blade: 'blade-sword-dran' } }).rush).toBeUndefined();
+    for (const p of PARTS) if (p.kind === 'bit' || p.kind === 'rbit') expect([p.rush, p.burst], p.name).toEqual([expect.any(Number), expect.any(Number)]);
     expect(beySums(bey('Sword Dran 3-60N')).partial).toBe(true);
   });
 });

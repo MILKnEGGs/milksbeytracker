@@ -88,15 +88,18 @@ export const isFull = (b: Bey): boolean => slotsOf(b).every((k) => b.parts[k]);
 export const beyKey = (b: Bey): string => slotsOf(b).map((k) => b.parts[k] ?? '').join('+');
 export const beyParts = (b: Bey): Part[] => slotsOf(b).flatMap((k) => (b.parts[k] ? [part(b.parts[k]!)] : []));
 
-/** Weight and attack/defense/stamina added up. `partial` when a part's numbers aren't known. */
-export function beySums(b: Bey): { wt: number; stats: number[]; partial: boolean } {
+/** Weight and attack/defense/stamina added up, plus the bit's rush and burst. `partial` when a part's numbers aren't known. */
+export function beySums(b: Bey): { wt: number; stats: number[]; rush?: number; burst?: number; partial: boolean } {
   const ps = beyParts(b);
+  const tip = ps.find((p) => p.kind === 'bit' || p.kind === 'rbit');
   const stats = [0, 1, 2].map((i) => ps.reduce((n, p) => n + (p.stats?.[i] ?? 0), 0));
   return {
     wt: Math.round(ps.reduce((n, p) => n + (p.wt ?? 0), 0) * 10) / 10,
     stats,
+    rush: tip?.rush,
+    burst: tip?.burst,
     // Lock chips have no stats of their own.
-    partial: ps.some((p) => p.wt === undefined || (!p.stats && p.kind !== 'chip')),
+    partial: ps.some((p) => p.wt === undefined || (!p.stats && p.kind !== 'chip')) || (!!tip && (tip.rush === undefined || tip.burst === undefined)),
   };
 }
 

@@ -122,6 +122,8 @@ for (const [kind, prefix] of KINDS) {
     p.left = /Left/.test(field(w, 'SpinDirection'));
     p.wt = weight(w);
     p.stats = ['Attack', 'Defense', 'Stamina'].map((s) => num(field(w, s + 'Stat')));
+    p.rush = num(field(w, 'DashStat'));
+    p.burst = num(field(w, 'BurstResistanceStat'));
     p.codes = codesOf(field(w, 'ProductCode'));
     p.jp = field(w, 'JPName');
     parts.push(p);
@@ -300,6 +302,8 @@ const outParts = parts.map((p) => ({
   left: p.left || undefined,
   wt: p.wt,
   stats: p.stats.length === 3 && p.stats.every((x) => x !== undefined) ? p.stats : undefined,
+  rush: p.rush,
+  burst: p.burst,
   us: usPart(p) || undefined,
   like: p.like?.id,
 }));

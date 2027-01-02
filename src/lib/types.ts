@@ -22,6 +22,10 @@ export interface Part {
   wt?: number;
   /** Attack, defense, stamina. */
   stats?: number[];
+  /** Bits only: how easily it takes off on the rail (the wiki calls it Dash). */
+  rush?: number;
+  /** Bits only: how well it holds together against a burst finish. */
+  burst?: number;
   /** Sold in the US. */
   us?: boolean;
   /** Same mold as this other blade, with a different name and sticker. */

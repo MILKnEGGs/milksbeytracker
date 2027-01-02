@@ -46,7 +46,10 @@
     {#if p.stats}
       <div class="row num">
         {#each ['Attack', 'Defense', 'Stamina'] as s, i (s)}<span class="tag t-{s}"><span class="type">{s}</span> {p.stats[i]}</span>{/each}
+        {#if p.rush !== undefined}<span class="tag">Rush {p.rush}</span>{/if}
+        {#if p.burst !== undefined}<span class="tag">Burst {p.burst}</span>{/if}
       </div>
+      {#if p.burst !== undefined}<span class="sub">Rush is how well it speeds off the rail. A higher Burst means it's harder to knock apart.</span>{/if}
     {/if}
     {#if rec}<span>In battles: <strong class="num">{rec.w} won, {rec.l} lost</strong> ({Math.round(rate(rec) * 100)}%)</span>{/if}
 
